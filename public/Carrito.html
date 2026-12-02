@@ -20,69 +20,69 @@
         </ul>
     </nav>
 
-    <!-- AQUÍ ESTÁ EL FORMULARIO RESTAURADO -->
-    <div class="container mt-5">
-        <div class="row">
-            <div class="col-md-8 offset-md-2">
-                <h2 class="mb-4">Mi carrito de compras</h2>
-                <h3 class="mb-4">Formulario de compra</h3>
+    <!-- FORMULARIO CENTRADO Y COMPLETO -->
+    <!-- Usamos un estilo en línea para forzar que se centre y no lo mueva tu CSS -->
+    <div style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+        
+        <h1 class="mb-4" style="font-size: 2rem;">Tu carrito está vacío</h1>
+        <h3 class="mb-4" style="font-size: 1.5rem; font-weight: bold;">Formulario de compra</h3>
 
-                <form id="formulario-compra">
-                    <div class="mb-3">
-                        <label for="id-producto" class="form-label">ID del producto</label>
-                        <select class="form-select" id="id-producto">
-                            <!-- El script de abajo llenará esto automáticamente -->
-                            <option value="" disabled selected>Cargando productos...</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="descripcion" class="form-label">Descripción</label>
-                        <input type="text" class="form-control" id="descripcion" placeholder="Descripción del producto"
-                            readonly>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="cantidad" class="form-label">Cantidad</label>
-                        <input type="number" class="form-control" id="cantidad" value="1" min="1">
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="precio" class="form-label">Precio</label>
-                        <input type="text" class="form-control" id="precio" placeholder="Precio del producto" readonly>
-                    </div>
-
-                    <button type="button" class="btn btn-dark">Añadir</button>
-                    <button type="button" class="btn btn-outline-secondary">Limpiar</button>
-                </form>
+        <form id="formulario-compra">
+            
+            <div class="mb-3">
+                <label for="id-producto" class="form-label">ID del producto</label>
+                <select class="form-select" id="id-producto">
+                    <option value="" disabled selected>Cargando productos...</option>
+                </select>
             </div>
-        </div>
+
+            <div class="mb-3">
+                <label for="descripcion" class="form-label">Descripción</label>
+                <input type="text" class="form-control" id="descripcion" placeholder="Descripción del producto" readonly>
+            </div>
+
+            <div class="mb-3">
+                <label for="cantidad" class="form-label">Cantidad</label>
+                <input type="number" class="form-control" id="cantidad" value="1" min="1">
+            </div>
+
+            <div class="mb-3">
+                <label for="precio" class="form-label">Precio</label>
+                <input type="text" class="form-control" id="precio" placeholder="Precio del producto" readonly>
+            </div>
+
+            <div class="mt-4">
+                <button type="button" class="btn btn-dark" style="background-color: #333; border: none; padding: 8px 20px;">Añadir</button>
+                <button type="button" class="btn btn-outline-secondary" style="padding: 8px 20px;">Limpiar</button>
+            </div>
+            
+        </form>
     </div>
 
-    <!-- SCRIPT PARA CARGAR LOS PRODUCTOS SIN ERRORES -->
+    <!-- SCRIPT PARA CARGAR LOS PRODUCTOS -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const select = document.getElementById('id-producto');
             const descInput = document.getElementById('descripcion');
             const precioInput = document.getElementById('precio');
 
-            // Datos incrustados (Edita estos nombres y precios por los de tu tienda real)
+            // Datos de tus productos (cámbialos por los tuyos)
             const productos = [
                 { id: "1", nombre: "Chompa de Lana", descripcion: "Chompa tejida a mano", precio: 50.00 },
                 { id: "2", nombre: "Gorro de Invierno", descripcion: "Gorro de lana gruesa", precio: 15.00 },
                 { id: "3", nombre: "Guantes Térmicos", descripcion: "Guantes para el frío", precio: 10.00 }
             ];
 
-            // 1. Llenamos el selector
+            // Llenar el selector
             select.innerHTML = '<option value="" disabled selected>Selecciona un producto</option>';
             productos.forEach(p => {
                 const option = document.createElement('option');
                 option.value = p.id;
-                option.textContent = p.nombre; // Mostramos el nombre
+                option.textContent = p.nombre;
                 select.appendChild(option);
             });
 
-            // 2. Hacemos que al elegir un producto, se llene la descripción y el precio
+            // Auto-completar descripción y precio
             select.addEventListener('change', (e) => {
                 const productoElegido = productos.find(p => p.id === e.target.value);
                 if (productoElegido) {
