@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+sdocument.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('registroForm');
     const successMsg = document.getElementById('successMsg');
 
