@@ -20,39 +20,76 @@
         </ul>
     </nav>
 
-    <!-- ========================================== -->
-    <!-- AQUÍ VA TU FORMULARIO (Donde tienes el select) -->
-    <!-- ========================================== -->
-    <!-- (Copia aquí tu código del formulario de compra que tenías) -->
+    <!-- AQUÍ ESTÁ EL FORMULARIO RESTAURADO -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <h2 class="mb-4">Mi carrito de compras</h2>
+                <h3 class="mb-4">Formulario de compra</h3>
 
+                <form id="formulario-compra">
+                    <div class="mb-3">
+                        <label for="id-producto" class="form-label">ID del producto</label>
+                        <select class="form-select" id="id-producto">
+                            <!-- El script de abajo llenará esto automáticamente -->
+                            <option value="" disabled selected>Cargando productos...</option>
+                        </select>
+                    </div>
 
-    <!-- ========================================== -->
-    <!-- SCRIPT PARA ARREGLAR EL ERROR (Pégalo justo antes de cerrar el body) -->
-    <!-- ========================================== -->
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" placeholder="Descripción del producto"
+                            readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" id="cantidad" value="1" min="1">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="precio" class="form-label">Precio</label>
+                        <input type="text" class="form-control" id="precio" placeholder="Precio del producto" readonly>
+                    </div>
+
+                    <button type="button" class="btn btn-dark">Añadir</button>
+                    <button type="button" class="btn btn-outline-secondary">Limpiar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT PARA CARGAR LOS PRODUCTOS SIN ERRORES -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Busca automáticamente el select de tu formulario
-            const select = document.querySelector('select');
+            const select = document.getElementById('id-producto');
+            const descInput = document.getElementById('descripcion');
+            const precioInput = document.getElementById('precio');
 
-            if (select) {
-                // Datos incrustados en el código (Así funciona en GitHub Pages sin fallar)
-                const productos = [
-                    { id: "1", nombre: "Producto A", descripcion: "Descripción A", precio: 10.00 },
-                    { id: "2", nombre: "Producto B", descripcion: "Descripción B", precio: 20.00 },
-                    { id: "3", nombre: "Producto C", descripcion: "Descripción C", precio: 30.00 }
-                ];
+            // Datos incrustados (Edita estos nombres y precios por los de tu tienda real)
+            const productos = [
+                { id: "1", nombre: "Chompa de Lana", descripcion: "Chompa tejida a mano", precio: 50.00 },
+                { id: "2", nombre: "Gorro de Invierno", descripcion: "Gorro de lana gruesa", precio: 15.00 },
+                { id: "3", nombre: "Guantes Térmicos", descripcion: "Guantes para el frío", precio: 10.00 }
+            ];
 
-                // Limpiamos el select y ponemos el mensaje inicial
-                select.innerHTML = '<option value="" disabled selected>Selecciona un producto</option>';
+            // 1. Llenamos el selector
+            select.innerHTML = '<option value="" disabled selected>Selecciona un producto</option>';
+            productos.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = p.nombre; // Mostramos el nombre
+                select.appendChild(option);
+            });
 
-                // Agregamos los productos al select
-                productos.forEach(p => {
-                    const option = document.createElement('option');
-                    option.value = p.id;
-                    option.textContent = p.nombre;
-                    select.appendChild(option);
-                });
-            }
+            // 2. Hacemos que al elegir un producto, se llene la descripción y el precio
+            select.addEventListener('change', (e) => {
+                const productoElegido = productos.find(p => p.id === e.target.value);
+                if (productoElegido) {
+                    descInput.value = productoElegido.descripcion;
+                    precioInput.value = "$" + productoElegido.precio.toFixed(2);
+                }
+            });
         });
     </script>
 </body>
