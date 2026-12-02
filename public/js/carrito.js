@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // LÓGICA DE LA TABLA DEL CARRITO
     // ==========================================
+    const cartTable = document.querySelector('.cart-table');
     const cartTitle = document.querySelector('.cart-title');
     const checkoutBtn = document.getElementById('btn-checkout');
     const cartBody = document.getElementById('cart-items');
@@ -135,7 +136,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const respuesta = await fetch('/api/productos');
-            if (!respuesta.ok) throw new Error("Error en la petición");
             productosAPI = await respuesta.json();
 
             selectProducto.innerHTML = '<option value="">Selecciona un producto</option>';
@@ -152,8 +152,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    cargarProductos();
-
     // 2. Cuando se selecciona un producto, mostrar su info
     if (selectProducto) {
         selectProducto.addEventListener('change', () => {
@@ -169,65 +167,67 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. Botón Añadir (Añade el producto de la API al carrito)
+    // 3. Botón limpiar
+    if (btnLimpiar) {
+        btnLimpiar.addEventListener('click', () => {
+            selectProducto.value = '';
+            descripcionProducto.value = '';
+            precioProducto.value = '';
+            if (cantidadProducto) cantidadProducto.value = 1;
+            if (mensajeCompra) mensajeCompra.textContent = '';
+        });
+    }
+
+    // 4. Botón añadir al carrito
     if (btnAgregar) {
         btnAgregar.addEventListener('click', () => {
-            const idSeleccionado = selectProducto.value;
-            const cantidad = Number(cantidadProducto.value);
+            const id = selectProducto.value;
+            const producto = productosAPI.find(p => p.id === id);
+            const cantidad = Number(cantidadProducto?.value);
 
-            if (!idSeleccionado) {
-                mensajeCompra.textContent = 'Por favor, selecciona un producto.';
-                mensajeCompra.style.color = 'red';
+            if (!producto) {
+                mensajeCompra.textContent = 'Selecciona un producto.';
+                mensajeCompra.className = 'mt-3 text-danger';
                 return;
             }
 
             if (!Number.isInteger(cantidad) || cantidad <= 0) {
-                mensajeCompra.textContent = 'La cantidad debe ser un número mayor a 0.';
-                mensajeCompra.style.color = 'red';
+                mensajeCompra.textContent = 'Ingresa una cantidad válida.';
+                mensajeCompra.className = 'mt-3 text-danger';
                 return;
             }
 
-            const producto = productosAPI.find(p => p.id === idSeleccionado);
-            if (!producto) return;
-
             const cart = getCart();
-            
-            // Buscamos si ya existe este producto en el carrito (sin talla específica desde este form)
-            const existingItem = cart.find(item => item.id === producto.id && item.size === 'Única');
+            // Comprobamos si ya existe por ID
+            const existente = cart.find(item => item.id === producto.id && item.size === 'Única');
 
-            if (existingItem) {
-                existingItem.quantity += cantidad;
+            if (existente) {
+                existente.quantity = Number(existente.quantity || 1) + cantidad;
             } else {
                 cart.push({
                     id: producto.id,
                     name: producto.descripcion,
                     price: producto.precio,
                     quantity: cantidad,
-                    size: 'Única',
                     image: producto.imagen,
-                    category: producto.categoria,
-                    description: 'Producto agregado desde el formulario.'
+                    size: 'Única',
+                    description: 'Prenda seleccionada: ${producto.descripcion}. Ideal para complementar tu estilo'
                 });
             }
 
             saveCart(cart);
             renderCart();
-            mensajeCompra.textContent = '¡Producto añadido al carrito!';
-            mensajeCompra.style.color = 'green';
+
+            mensajeCompra.textContent = '¡Producto añadido correctamente!';
+            mensajeCompra.className = 'mt-3 text-success';
             
-            // Limpiamos el formulario
-            btnLimpiar.click();
+            selectProducto.value = '';
+            descripcionProducto.value = '';
+            precioProducto.value = '';
+            cantidadProducto.value = 1;
         });
     }
 
-    // 4. Botón limpiar (El que te faltaba)
-    if (btnLimpiar) {
-        btnLimpiar.addEventListener('click', () => {
-            if (selectProducto) selectProducto.value = '';
-            if (descripcionProducto) descripcionProducto.value = '';
-            if (precioProducto) precioProducto.value = '';
-            if (cantidadProducto) cantidadProducto.value = 1;
-            if (mensajeCompra) mensajeCompra.textContent = '';
-        });
-    }
+    // Iniciar la carga de productos al abrir la página
+    cargarProductos();
 });
